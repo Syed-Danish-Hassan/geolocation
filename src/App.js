@@ -1,40 +1,26 @@
-import { useState } from "react";
-
-function useGeolocation() {}
+import { useEffect, useState } from "react";
+import { useGeoLocation } from "./useGeoLocation";
 
 export default function App() {
-  const [isLoading, setIsLoading] = useState(false);
   const [countClicks, setCountClicks] = useState(0);
-  const [position, setPosition] = useState({});
-  const [error, setError] = useState(null);
+  const {
+    error,
+    isLoading,
+    position: { lat, lng },
+    getPosition,
+  } = useGeoLocation();
+  console.log("count clicked are " + countClicks);
 
-  const { lat, lng } = position;
-
-  function getPosition() {
+  function handleCountClicks() {
+    console.log("count clicked before " + countClicks);
     setCountClicks((count) => count + 1);
-
-    if (!navigator.geolocation)
-      return setError("Your browser does not support geolocation");
-
-    setIsLoading(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setPosition({
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-        });
-        setIsLoading(false);
-      },
-      (error) => {
-        setError(error.message);
-        setIsLoading(false);
-      }
-    );
+    console.log("count clicked after " + countClicks);
+    getPosition();
   }
 
   return (
     <div>
-      <button onClick={getPosition} disabled={isLoading}>
+      <button onClick={handleCountClicks} disabled={isLoading}>
         Get my position
       </button>
 
